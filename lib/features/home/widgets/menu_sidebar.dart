@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../panels/models/panel_entry.dart';
 import '../../panels/panel_registry.dart';
-import '../../terminal/providers/terminal_instances.dart';
 
 /// Tracks whether the navigation sidebar is collapsed.
 final sidebarCollapsedProvider = StateProvider<bool>((ref) => false);
@@ -52,118 +51,97 @@ class MenuSidebar extends ConsumerWidget {
         border: Border(right: BorderSide(color: c.border)),
       ),
       child: Material(
-        color: Colors.transparent,
+        type: MaterialType.transparency,
         child: Column(
           children: [
-          // Sidebar Fold / Unfold Toggle Header
-          Container(
-            height: 40,
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            decoration: BoxDecoration(
-              border: Border(
-                bottom: BorderSide(color: c.border.withValues(alpha: 0.5)),
+            // Sidebar Fold / Unfold Toggle Header
+            Container(
+              height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              decoration: BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(color: c.border.withValues(alpha: 0.5)),
+                ),
               ),
-            ),
-            child: isCollapsed
-                ? Center(
-                    child: IconButton(
-                      icon: const Icon(Icons.chevron_right, size: 18),
-                      color: c.muted,
-                      tooltip: 'Expand Sidebar',
-                      onPressed: () {
-                        ref.read(sidebarCollapsedProvider.notifier).state =
-                            false;
-                      },
-                    ),
-                  )
-                : ClipRect(
-                    child: OverflowBox(
-                      minWidth: 212,
-                      maxWidth: 212,
-                      alignment: Alignment.centerLeft,
-                      child: SizedBox(
-                        width: 212,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const SizedBox(width: 8),
-                                Icon(
-                                  Icons.dashboard_customize,
-                                  size: 14,
-                                  color: c.muted,
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  'PANELS',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.bold,
-                                    letterSpacing: 1.5,
+              child: isCollapsed
+                  ? Center(
+                      child: IconButton(
+                        icon: const Icon(Icons.chevron_right, size: 18),
+                        color: c.muted,
+                        tooltip: 'Expand Sidebar',
+                        onPressed: () {
+                          ref.read(sidebarCollapsedProvider.notifier).state =
+                              false;
+                        },
+                      ),
+                    )
+                  : ClipRect(
+                      child: OverflowBox(
+                        minWidth: 212,
+                        maxWidth: 212,
+                        alignment: Alignment.centerLeft,
+                        child: SizedBox(
+                          width: 212,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const SizedBox(width: 8),
+                                  Icon(
+                                    Icons.dashboard_customize,
+                                    size: 14,
                                     color: c.muted,
                                   ),
-                                ),
-                              ],
-                            ),
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                IconButton(
-                                  icon: const Icon(
-                                    Icons.keyboard_arrow_up,
-                                    size: 18,
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    'PANELS',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                      letterSpacing: 1.5,
+                                      color: c.muted,
+                                    ),
                                   ),
-                                  color: c.muted,
-                                  tooltip: 'Fold Main Panel (Alt+M)',
-                                  onPressed: () {
-                                    ref
-                                            .read(
-                                              mainPanelFoldedProvider.notifier,
-                                            )
-                                            .state =
-                                        true;
-                                  },
-                                ),
-                                IconButton(
-                                  icon: const Icon(Icons.chevron_left, size: 18),
-                                  color: c.muted,
-                                  tooltip: 'Fold Sidebar',
-                                  onPressed: () {
-                                    ref
-                                            .read(
-                                              sidebarCollapsedProvider.notifier,
-                                            )
-                                            .state =
-                                        true;
-                                  },
-                                ),
-                              ],
-                            ),
-                          ],
+                                ],
+                              ),
+                              IconButton(
+                                icon: const Icon(Icons.chevron_left, size: 18),
+                                color: c.muted,
+                                tooltip: 'Fold Sidebar',
+                                onPressed: () {
+                                  ref
+                                          .read(
+                                            sidebarCollapsedProvider.notifier,
+                                          )
+                                          .state =
+                                      true;
+                                },
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-          ),
+            ),
 
-          // Menu List View
-          Expanded(
-            child: isCollapsed
-                ? _buildCollapsedListView(
-                    context,
-                    visibleGroups,
-                    activePanelId,
-                    c,
-                  )
-                : _buildExpandedListView(
-                    context,
-                    visibleGroups,
-                    activePanelId,
-                    hasAnyActiveGroup,
-                    c,
-                  ),
+            // Menu List View
+            Expanded(
+              child: isCollapsed
+                  ? _buildCollapsedListView(
+                      context,
+                      visibleGroups,
+                      activePanelId,
+                      c,
+                    )
+                  : _buildExpandedListView(
+                      context,
+                      visibleGroups,
+                      activePanelId,
+                      hasAnyActiveGroup,
+                      c,
+                    ),
             ),
           ],
         ),
