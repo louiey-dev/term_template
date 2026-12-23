@@ -313,6 +313,7 @@ class _TerminalPane extends ConsumerStatefulWidget {
 
 class _TerminalPaneState extends ConsumerState<_TerminalPane> {
   bool _showSearch = false;
+  bool _isExporting = false;
   final TextEditingController _searchCtrl = TextEditingController();
   final FocusNode _searchFocus = FocusNode();
   final List<TerminalHighlight> _highlights = [];
@@ -410,24 +411,28 @@ class _TerminalPaneState extends ConsumerState<_TerminalPane> {
   }
 
   Future<void> _exportScrollback() async {
-    final buf = widget.tab.terminal.buffer;
-    final lines = <String>[
-      for (var i = 0; i < buf.lines.length; i++) buf.lines[i].getText().trimRight(),
-    ];
-    while (lines.isNotEmpty && lines.last.isEmpty) {
-      lines.removeLast();
-    }
-    final content = lines.join('\n');
-    final defaultName =
-        '${widget.tab.label.toLowerCase().replaceAll(' ', '_')}_scrollback.txt';
-    final path = await FilePicker.saveFile(
-      dialogTitle: 'Export Terminal Scrollback',
-      fileName: defaultName,
-      type: FileType.custom,
-      allowedExtensions: const ['txt', 'log'],
-    );
-    if (path == null) return;
+    if (_isExporting) return;
+    _isExporting = true;
     try {
+      final buf = widget.tab.terminal.buffer;
+      final lines = <String>[
+        for (var i = 0; i < buf.lines.length; i++)
+          buf.lines[i].getText().trimRight(),
+      ];
+      while (lines.isNotEmpty && lines.last.isEmpty) {
+        lines.removeLast();
+      }
+      final content = lines.join('\n');
+      final defaultName =
+          '${widget.tab.label.toLowerCase().replaceAll(' ', '_')}_scrollback.txt';
+      final path = await FilePicker.saveFile(
+        dialogTitle: 'Export Terminal Scrollback',
+        fileName: defaultName,
+        type: FileType.custom,
+        allowedExtensions: const ['txt', 'log'],
+        lockParentWindow: true,
+      );
+      if (path == null) return;
       await File(path).writeAsString(content);
       if (mounted) {
         m.showSnackbar(context, 'Exported scrollback to $path');
@@ -436,6 +441,8 @@ class _TerminalPaneState extends ConsumerState<_TerminalPane> {
       if (mounted) {
         m.showErrorSnackbar(context, 'Export failed: $e');
       }
+    } finally {
+      _isExporting = false;
     }
   }
 
@@ -843,14 +850,47 @@ class _Toolbar extends ConsumerWidget {
                           ? Icons.stop
                           : Icons.save_outlined,
                       tooltip: logState.isLogging
-                          ? 'Stop logging'
+                          ? (logState.filePath != null
+                                ? 'Stop logging (${logState.filePath})'
+                                : 'Stop logging')
                           : 'Save to file',
                       color: logState.isLogging ? c.destructive : c.muted,
                       onTap: () async {
-                        if (logState.isLogging) {
-                          await logNotifier.stopLogging();
-                        } else {
-                          await logNotifier.startLogging();
+                        if (logNotifier.isBusy) return;
+                        final isLogging = ref
+                            .read(fileLoggerNotifierProvider)
+                            .isLogging;
+                        try {
+                          if (isLogging) {
+                            final savedPath = ref
+                                .read(fileLoggerNotifierProvider)
+                                .filePath;
+                            await logNotifier.stopLogging();
+                            if (!context.mounted) return;
+                            m.showSnackbar(
+                              context,
+                              savedPath != null
+                                  ? 'Log saved to $savedPath'
+                                  : 'Stopped logging',
+                            );
+                          } else {
+                            final started = await logNotifier.startLogging();
+                            if (!context.mounted) return;
+                            if (started) {
+                              final path = ref
+                                  .read(fileLoggerNotifierProvider)
+                                  .filePath;
+                              m.showSnackbar(
+                                context,
+                                path != null
+                                    ? 'Logging to $path'
+                                    : 'Started logging',
+                              );
+                            }
+                          }
+                        } catch (e) {
+                          if (!context.mounted) return;
+                          m.showErrorSnackbar(context, 'Log save failed: $e');
                         }
                       },
                     ),

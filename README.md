@@ -77,3 +77,5 @@ This template support UART/TERMINAL features via riverpod with custom widgets
   - MyPanelBody is foldable
   - Main panel window aligned to TOP, it was center
   - v0.2.0 -> v0.2.1
+- 2026.12.23
+  - log save button bug fix
