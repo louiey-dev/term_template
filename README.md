@@ -79,3 +79,5 @@ This template support UART/TERMINAL features via riverpod with custom widgets
   - v0.2.0 -> v0.2.1
 - 2026.12.23
   - log save button bug fix
+- 2026.12.29
+  - Windows installer script 추가, inno setup
