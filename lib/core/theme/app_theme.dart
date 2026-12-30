@@ -15,6 +15,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.muted,
     required this.warning,
     required this.destructive,
+    this.destructiveForeground = Colors.white,
     required this.success,
     required this.chartBlue,
   });
@@ -30,6 +31,7 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color muted;
   final Color warning;
   final Color destructive;
+  final Color destructiveForeground;
   final Color success;
   final Color chartBlue;
 
@@ -38,11 +40,11 @@ class AppColors extends ThemeExtension<AppColors> {
     card: Color(0xFF222240),
     sidebar: Color(0xFF16162A),
     surface: Color(0xFF2A2A48),
-    border: Color(0xFF35355A),
+    border: Color(0xFF3A3A62),
     primary: Color(0xFF2DD4A8),
-    primaryForeground: Color(0xFF1A1A2E),
+    primaryForeground: Color(0xFF111827),
     foreground: Color(0xFFE8E8F0),
-    muted: Color(0xFF8888AA),
+    muted: Color(0xFF9EA0C4),
     warning: Color(0xFFE8B84A),
     destructive: Color(0xFFE85454),
     success: Color(0xFF2DD4A8),
@@ -86,11 +88,11 @@ class AppColors extends ThemeExtension<AppColors> {
     card: Color(0xFF152A1F),
     sidebar: Color(0xFF0B1811),
     surface: Color(0xFF1C3528),
-    border: Color(0xFF284A38),
+    border: Color(0xFF2C523E),
     primary: Color(0xFF4ADE80),
-    primaryForeground: Color(0xFF0F2017),
+    primaryForeground: Color(0xFF0B1811),
     foreground: Color(0xFFE2F2E8),
-    muted: Color(0xFF7CA08A),
+    muted: Color(0xFF92B8A0),
     warning: Color(0xFFE8B84A),
     destructive: Color(0xFFE85454),
     success: Color(0xFF4ADE80),
@@ -102,11 +104,11 @@ class AppColors extends ThemeExtension<AppColors> {
     card: Color(0xFF281724),
     sidebar: Color(0xFF1A0C17),
     surface: Color(0xFF351F30),
-    border: Color(0xFF4D2C45),
+    border: Color(0xFF53304A),
     primary: Color(0xFFF472B6),
-    primaryForeground: Color(0xFF20121D),
+    primaryForeground: Color(0xFF1A0C17),
     foreground: Color(0xFFFCE7F3),
-    muted: Color(0xFFA87D98),
+    muted: Color(0xFFC29BB4),
     warning: Color(0xFFFBBF24),
     destructive: Color(0xFFF43F5E),
     success: Color(0xFF34D399),
@@ -158,6 +160,7 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? muted,
     Color? warning,
     Color? destructive,
+    Color? destructiveForeground,
     Color? success,
     Color? chartBlue,
   }) {
@@ -173,6 +176,8 @@ class AppColors extends ThemeExtension<AppColors> {
       muted: muted ?? this.muted,
       warning: warning ?? this.warning,
       destructive: destructive ?? this.destructive,
+      destructiveForeground:
+          destructiveForeground ?? this.destructiveForeground,
       success: success ?? this.success,
       chartBlue: chartBlue ?? this.chartBlue,
     );
@@ -197,6 +202,11 @@ class AppColors extends ThemeExtension<AppColors> {
       muted: Color.lerp(muted, other.muted, t)!,
       warning: Color.lerp(warning, other.warning, t)!,
       destructive: Color.lerp(destructive, other.destructive, t)!,
+      destructiveForeground: Color.lerp(
+        destructiveForeground,
+        other.destructiveForeground,
+        t,
+      )!,
       success: Color.lerp(success, other.success, t)!,
       chartBlue: Color.lerp(chartBlue, other.chartBlue, t)!,
     );
@@ -209,8 +219,45 @@ extension AppColorsContext on BuildContext {
       Theme.of(this).extension<AppColors>() ?? AppColors.darkBlue;
 }
 
-/// Main application theme definitions.
+/// Main application theme definitions and centralized typography tokens.
 class AppTheme {
+  static const String uiFontFamily = 'Segoe UI';
+  static const List<String> uiFontFallback = [
+    'Segoe UI',
+    'SF Pro Text',
+    'Roboto',
+    'sans-serif',
+  ];
+
+  static const String monoFontFamily = 'Consolas';
+  static const List<String> monoFontFallback = [
+    'Consolas',
+    'Menlo',
+    'Monaco',
+    'Courier New',
+    'monospace',
+  ];
+
+  /// Builds a monospace [TextStyle] with cross-platform fallbacks.
+  static TextStyle monoTextStyle({
+    double? fontSize,
+    FontWeight? fontWeight,
+    Color? color,
+    double? letterSpacing,
+    double? height,
+  }) {
+    return TextStyle(
+      fontFamily: monoFontFamily,
+      fontFamilyFallback: monoFontFallback,
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      color: color,
+      letterSpacing: letterSpacing,
+      height: height,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+  }
+
   static ThemeData get lightTheme => _build(AppColors.light, Brightness.light);
   static ThemeData get darkTheme => _build(AppColors.dark, Brightness.dark);
   static ThemeData get darkBlueTheme =>
@@ -222,37 +269,95 @@ class AppTheme {
       _build(AppColors.yellowGrey, Brightness.dark);
 
   static ThemeData _build(AppColors c, Brightness brightness) {
+    final borderSide = BorderSide(color: c.border);
+    final focusedSide = BorderSide(color: c.primary, width: 1.5);
+    final errorSide = BorderSide(color: c.destructive, width: 1.5);
+
     return ThemeData(
       brightness: brightness,
       scaffoldBackgroundColor: c.background,
-      fontFamily: 'Segoe UI',
+      fontFamily: uiFontFamily,
+      fontFamilyFallback: uiFontFallback,
+      focusColor: c.primary.withValues(alpha: 0.18),
+      hoverColor: c.primary.withValues(alpha: 0.08),
       colorScheme: ColorScheme.fromSeed(
         seedColor: c.primary,
         brightness: brightness,
         primary: c.primary,
+        onPrimary: c.primaryForeground,
         surface: c.card,
+        onSurface: c.foreground,
         error: c.destructive,
+        onError: c.destructiveForeground,
       ),
       extensions: [c],
       cardTheme: CardThemeData(
-        color: c.surface,
+        color: c.card,
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(8),
-          side: BorderSide(color: c.border),
+          side: borderSide,
         ),
       ),
       dividerColor: c.border,
       textTheme: TextTheme(
-        bodyLarge: TextStyle(color: c.foreground),
-        bodyMedium: TextStyle(color: c.foreground),
-        bodySmall: TextStyle(color: c.muted),
-        labelSmall: TextStyle(
-          color: c.muted,
-          fontSize: 10,
-          fontFamily: 'Consolas',
-          letterSpacing: 1.2,
+        titleLarge: TextStyle(
+          color: c.foreground,
+          fontSize: 18,
+          fontWeight: FontWeight.w600,
+          letterSpacing: -0.2,
         ),
+        titleMedium: TextStyle(
+          color: c.foreground,
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+        ),
+        bodyLarge: TextStyle(color: c.foreground, fontSize: 14),
+        bodyMedium: TextStyle(color: c.foreground, fontSize: 13),
+        bodySmall: TextStyle(color: c.muted, fontSize: 11),
+        labelSmall: monoTextStyle(
+          color: c.muted,
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 1.1,
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        isDense: true,
+        filled: true,
+        fillColor: c.surface,
+        hintStyle: TextStyle(fontSize: 12, color: c.muted),
+        labelStyle: TextStyle(fontSize: 12, color: c.muted),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 10,
+          vertical: 10,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(6),
+          borderSide: borderSide,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(6),
+          borderSide: borderSide,
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(6),
+          borderSide: focusedSide,
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(6),
+          borderSide: errorSide,
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(6),
+          borderSide: errorSide,
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        backgroundColor: c.card,
+        contentTextStyle: TextStyle(color: c.foreground, fontSize: 13),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
@@ -264,11 +369,18 @@ class AppTheme {
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: c.foreground,
-          side: BorderSide(color: c.border),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-          textStyle: const TextStyle(fontSize: 12),
+        style: ButtonStyle(
+          foregroundColor: WidgetStatePropertyAll(c.foreground),
+          side: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.focused)) {
+              return focusedSide;
+            }
+            return borderSide;
+          }),
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+          ),
+          textStyle: const WidgetStatePropertyAll(TextStyle(fontSize: 12)),
         ),
       ),
     );

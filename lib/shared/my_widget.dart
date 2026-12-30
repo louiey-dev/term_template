@@ -87,16 +87,16 @@ class StatusBadge extends StatelessWidget {
       constraints: const BoxConstraints(maxWidth: 180),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: color.withValues(alpha: 0.5)),
+        border: Border.all(color: color.withValues(alpha: 0.45)),
       ),
       child: Text(
         label,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          fontSize: 10,
-          fontFamily: 'Consolas',
+        style: AppTheme.monoTextStyle(
+          fontSize: 11,
           fontWeight: FontWeight.w600,
           color: color,
         ),
@@ -140,7 +140,7 @@ class InfoTile extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 11, color: c.muted),
+            style: TextStyle(fontSize: 12, color: c.muted),
           ),
           const SizedBox(height: 4),
           FittedBox(
@@ -150,10 +150,9 @@ class InfoTile extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               text: TextSpan(
                 text: value,
-                style: TextStyle(
+                style: AppTheme.monoTextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
-                  fontFamily: 'Consolas',
                   color: valueColor ?? c.foreground,
                 ),
                 children: unit != null

@@ -70,14 +70,16 @@ class PanelHeader extends StatelessWidget {
                           SelectableText(
                             title,
                             style: TextStyle(
-                              fontSize: 16,
+                              fontSize: 18,
                               fontWeight: FontWeight.w600,
+                              letterSpacing: -0.2,
                               color: c.foreground,
                             ),
                           ),
+                          const SizedBox(height: 2),
                           SelectableText(
                             subtitle,
-                            style: TextStyle(fontSize: 11, color: c.muted),
+                            style: TextStyle(fontSize: 12, color: c.muted),
                           ),
                         ],
                       ),
@@ -112,8 +114,8 @@ class PanelBody extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: c.surface.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(8),
+        color: c.card,
+        borderRadius: BorderRadius.circular(10),
         border: Border.all(color: c.border),
       ),
       child: Material(
@@ -233,11 +235,11 @@ class MyPanelBody extends ConsumerWidget {
         final showChevron = collapsible && (maxW == null || maxW >= 32);
 
         final titleStyle = TextStyle(
-          fontSize: 13,
+          fontSize: 14,
           fontWeight: FontWeight.w600,
           color: c.foreground,
         );
-        final subtitleStyle = TextStyle(fontSize: 11, color: c.muted);
+        final subtitleStyle = TextStyle(fontSize: 12, color: c.muted);
 
         return SizedBox(
           width: maxW,
@@ -306,12 +308,22 @@ class MyPanelBody extends ConsumerWidget {
     return PanelBody(
       children: [
         if (collapsible)
-          Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              onTap: toggleExpanded,
-              borderRadius: BorderRadius.circular(4),
-              child: header,
+          Semantics(
+            button: true,
+            expanded: isExpanded,
+            label: title,
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                onTap: toggleExpanded,
+                borderRadius: BorderRadius.circular(6),
+                focusColor: c.primary.withValues(alpha: 0.16),
+                hoverColor: c.primary.withValues(alpha: 0.06),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  child: header,
+                ),
+              ),
             ),
           )
         else

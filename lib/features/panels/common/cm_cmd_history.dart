@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/my_button.dart';
 import '../../../shared/my_panel.dart';
+import '../../../shared/my_utils.dart';
 import 'board_command.dart';
 import 'cmd_history_service.dart';
 
@@ -112,12 +113,8 @@ class _CmCmdHistoryPanelState extends ConsumerState<CmCmdHistoryPanel> {
       height: 40,
       child: TextField(
         controller: _cmd,
-        style: const TextStyle(fontFamily: 'Consolas'),
-        decoration: const InputDecoration(
-          hintText: 'Type a command…',
-          border: OutlineInputBorder(),
-          isDense: true,
-        ),
+        style: AppTheme.monoTextStyle(fontSize: 13, color: c.foreground),
+        decoration: const InputDecoration(hintText: 'Type a command…'),
         onSubmitted: _run,
       ),
     );
@@ -202,7 +199,17 @@ class _CmCmdHistoryPanelState extends ConsumerState<CmCmdHistoryPanel> {
                   icon: Icons.clear_all,
                   label: 'Clear',
                   tooltipStr: 'Clear recent list',
-                  onPressed: _history.clearRecents,
+                  onPressed: () {
+                    final previous = List<String>.of(recents);
+                    _history.clearRecents();
+                    m.showSnackbar(
+                      context,
+                      'Cleared ${previous.length} recent command${previous.length == 1 ? '' : 's'}',
+                      durationMs: 4000,
+                      actionLabel: 'Undo',
+                      onAction: () => _history.restoreRecents(previous),
+                    );
+                  },
                 ),
           child: recents.isEmpty
               ? Text(

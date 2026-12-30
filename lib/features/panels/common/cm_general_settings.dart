@@ -7,6 +7,9 @@ import '../../../shared/my_panel.dart';
 import '../../../shared/my_widget.dart';
 import 'board_command.dart';
 
+/// Persists the `Top` toggle button state across panel navigation.
+final cmGeneralTopToggleProvider = StateProvider<bool>((ref) => false);
+
 /// Reference sample panel providing standard system status and diagnostic commands.
 class CmGeneralSettingsPanel extends ConsumerWidget {
   const CmGeneralSettingsPanel({super.key});
@@ -14,6 +17,7 @@ class CmGeneralSettingsPanel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
+    final topRunning = ref.watch(cmGeneralTopToggleProvider);
 
     PanelActionButton btn(IconData icon, String label, String cmd) =>
         PanelActionButton(
@@ -76,7 +80,10 @@ class CmGeneralSettingsPanel extends ConsumerWidget {
                     icon: Icons.terminal,
                     label: 'Top',
                     tooltipStr: 'Run top command in interactive mode',
+                    initialValue: topRunning,
                     onToggle: (enabled) {
+                      ref.read(cmGeneralTopToggleProvider.notifier).state =
+                          enabled;
                       if (enabled) {
                         sendBoardCommand(ref, context, 'top');
                       } else {
@@ -98,8 +105,8 @@ class CmGeneralSettingsPanel extends ConsumerWidget {
               // 2. InfoTile sample metrics
               Text(
                 'TELEMETRY METRICS (InfoTile)',
-                style: TextStyle(
-                  fontSize: 10,
+                style: AppTheme.monoTextStyle(
+                  fontSize: 11,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 1.1,
                   color: c.muted,
@@ -147,8 +154,8 @@ class CmGeneralSettingsPanel extends ConsumerWidget {
               // 3. ProgressBar sample resource utilization
               Text(
                 'RESOURCE UTILIZATION (ProgressBar)',
-                style: TextStyle(
-                  fontSize: 10,
+                style: AppTheme.monoTextStyle(
+                  fontSize: 11,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 1.1,
                   color: c.muted,
@@ -209,9 +216,8 @@ class CmGeneralSettingsPanel extends ConsumerWidget {
             const SizedBox(width: 8),
             Text(
               displayValue,
-              style: TextStyle(
+              style: AppTheme.monoTextStyle(
                 fontSize: 11,
-                fontFamily: 'Consolas',
                 fontWeight: FontWeight.w600,
                 color: c.foreground,
               ),

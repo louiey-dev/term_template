@@ -18,7 +18,7 @@ const int _customBaudRateValue = -1;
 /// Indicates whether the top [ConnectionBar] is folded/collapsed vertically.
 final connectionBarFoldedProvider = StateProvider<bool>((ref) => false);
 
-enum _AppMenuAction { comSettings, ptyShell, about }
+enum _AppMenuAction { comSettings, ptyShell, shortcuts, about }
 
 enum _BarSlot { left, right }
 
@@ -240,36 +240,45 @@ class ConnectionBar extends ConsumerWidget {
                   const ToolbarDivider(),
 
                   // Connect / Disconnect button
-                  SizedBox(
-                    height: 32,
-                    child: ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: isConnected
-                            ? c.destructive
-                            : c.primary,
-                        foregroundColor: isConnected
-                            ? Colors.white
-                            : c.primaryForeground,
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        textStyle: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
+                  Tooltip(
+                    message: !hasPane
+                        ? 'Open a Serial terminal pane first'
+                        : config.port.isEmpty
+                        ? 'Scan and select a COM port first'
+                        : isConnected
+                        ? 'Disconnect from ${config.port}'
+                        : 'Connect to ${config.port} (${config.baudRate} bps)',
+                    child: SizedBox(
+                      height: 32,
+                      child: ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: isConnected
+                              ? c.destructive
+                              : c.primary,
+                          foregroundColor: isConnected
+                              ? c.destructiveForeground
+                              : c.primaryForeground,
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          textStyle: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
+                        icon: Icon(
+                          isConnected ? Icons.link_off : Icons.link,
+                          size: 14,
+                        ),
+                        label: Text(isConnected ? 'Disconnect' : 'Connect'),
+                        onPressed: (!hasPane || config.port.isEmpty)
+                            ? null
+                            : () {
+                                if (isConnected) {
+                                  paneN!.disconnect();
+                                } else {
+                                  paneN!.connect();
+                                }
+                              },
                       ),
-                      icon: Icon(
-                        isConnected ? Icons.link_off : Icons.link,
-                        size: 14,
-                      ),
-                      label: Text(isConnected ? 'Disconnect' : 'Connect'),
-                      onPressed: (!hasPane || config.port.isEmpty)
-                          ? null
-                          : () {
-                              if (isConnected) {
-                                paneN!.disconnect();
-                              } else {
-                                paneN!.connect();
-                              }
-                            },
                     ),
                   ),
                 ],
@@ -333,16 +342,8 @@ class ConnectionBar extends ConsumerWidget {
 
                   const SizedBox(width: 4),
 
-                  // Theme toggle (cycles Dark -> Dark Blue -> Medium -> Green -> Pink -> Yellow Grey -> Light)
-                  Tooltip(
-                    message:
-                        'Theme: ${themeMode.label} (click for ${themeMode.next.label})',
-                    child: IconButton(
-                      icon: Icon(themeMode.icon, size: 18, color: c.muted),
-                      onPressed: () =>
-                          ref.read(themeModeProvider.notifier).toggle(),
-                    ),
-                  ),
+                  // Theme selector menu (direct pick with color swatches)
+                  _ThemeMenuButton(currentMode: themeMode),
 
                   const SizedBox(width: 8),
 
@@ -390,6 +391,11 @@ class _AppMenuButton extends StatelessWidget {
               context: context,
               builder: (_) => const _PtyShellDialog(),
             );
+          case _AppMenuAction.shortcuts:
+            showDialog<void>(
+              context: context,
+              builder: (_) => const _ShortcutsDialog(),
+            );
           case _AppMenuAction.about:
             showDialog<void>(
               context: context,
@@ -435,6 +441,24 @@ class _AppMenuButton extends StatelessWidget {
               ],
             ),
           ),
+        PopupMenuItem<_AppMenuAction>(
+          value: _AppMenuAction.shortcuts,
+          height: 40,
+          child: Row(
+            children: [
+              Icon(Icons.keyboard_outlined, size: 16, color: c.foreground),
+              const SizedBox(width: 10),
+              Flexible(
+                child: Text(
+                  'Keyboard shortcuts',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 13, color: c.foreground),
+                ),
+              ),
+            ],
+          ),
+        ),
         PopupMenuItem<_AppMenuAction>(
           value: _AppMenuAction.about,
           height: 40,
@@ -796,35 +820,38 @@ class _StatusPill extends StatelessWidget {
         ? '${config.port} | ${config.baudRate} | ${config.encoding.label} | ${config.newLine.label}'
         : (hasPane ? 'Disconnected' : 'No serial pane');
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isConnected ? c.primary.withValues(alpha: 0.5) : c.border,
+    return Semantics(
+      liveRegion: true,
+      label: 'Serial connection status: $label',
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isConnected ? c.primary.withValues(alpha: 0.5) : c.border,
+          ),
         ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 8,
-            height: 8,
-            decoration: BoxDecoration(
-              color: isConnected ? c.primary : c.muted.withValues(alpha: 0.5),
-              shape: BoxShape.circle,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(
+                color: isConnected ? c.primary : c.muted.withValues(alpha: 0.5),
+                shape: BoxShape.circle,
+              ),
             ),
-          ),
-          const SizedBox(width: 8),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 11,
-              fontFamily: 'Consolas',
-              color: isConnected ? c.primary : c.muted,
+            const SizedBox(width: 8),
+            Text(
+              label,
+              style: AppTheme.monoTextStyle(
+                fontSize: 11,
+                color: isConnected ? c.primary : c.muted,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -1091,15 +1118,25 @@ class _CustomBaudRateDialogState extends State<_CustomBaudRateDialog> {
                             ),
                           ),
                           const SizedBox(width: 4),
-                          InkWell(
-                            onTap: () => widget.onDeleteCustom?.call(b),
-                            borderRadius: BorderRadius.circular(4),
-                            child: Padding(
-                              padding: const EdgeInsets.all(2),
-                              child: Icon(
-                                Icons.close,
-                                size: 12,
-                                color: c.muted,
+                          Tooltip(
+                            message: 'Remove $b bps',
+                            child: Semantics(
+                              button: true,
+                              label: 'Remove $b bps',
+                              child: InkWell(
+                                onTap: () => widget.onDeleteCustom?.call(b),
+                                borderRadius: BorderRadius.circular(4),
+                                child: SizedBox(
+                                  width: 24,
+                                  height: 24,
+                                  child: Center(
+                                    child: Icon(
+                                      Icons.close,
+                                      size: 14,
+                                      color: c.muted,
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
                           ),
@@ -1130,6 +1167,161 @@ class _CustomBaudRateDialogState extends State<_CustomBaudRateDialog> {
           ),
           onPressed: _submit,
           child: const Text('Apply'),
+        ),
+      ],
+    );
+  }
+}
+
+class _ThemeMenuButton extends ConsumerWidget {
+  const _ThemeMenuButton({required this.currentMode});
+
+  final AppThemeMode currentMode;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
+    return PopupMenuButton<AppThemeMode>(
+      color: c.card,
+      tooltip: 'Theme: ${currentMode.label}',
+      position: PopupMenuPosition.under,
+      icon: Icon(currentMode.icon, size: 18, color: c.muted),
+      onSelected: (mode) => ref.read(themeModeProvider.notifier).set(mode),
+      itemBuilder: (_) => [
+        for (final mode in AppThemeMode.values)
+          PopupMenuItem<AppThemeMode>(
+            value: mode,
+            height: 36,
+            child: _ThemeMenuRow(
+              mode: mode,
+              isSelected: mode == currentMode,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _ThemeMenuRow extends StatelessWidget {
+  const _ThemeMenuRow({required this.mode, required this.isSelected});
+
+  final AppThemeMode mode;
+  final bool isSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final preview =
+        mode.themeData.extension<AppColors>() ?? AppColors.darkBlue;
+
+    return Row(
+      children: [
+        Container(
+          width: 14,
+          height: 14,
+          decoration: BoxDecoration(
+            color: preview.background,
+            shape: BoxShape.circle,
+            border: Border.all(color: preview.primary, width: 2.5),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            mode.label,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+              color: isSelected ? c.primary : c.foreground,
+            ),
+          ),
+        ),
+        if (isSelected) Icon(Icons.check, size: 15, color: c.primary),
+      ],
+    );
+  }
+}
+
+class _ShortcutsDialog extends StatelessWidget {
+  const _ShortcutsDialog();
+
+  static const _shortcuts = <(String, String)>[
+    ('Alt + T', 'Fold / expand terminal panel'),
+    ('Alt + M', 'Fold / expand main panel'),
+    ('Alt + 1..9', 'Focus Nth terminal pane'),
+    ('Ctrl + F', 'Search in active terminal scrollback'),
+    ('Right-click', 'Copy selection or paste in terminal'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return AlertDialog(
+      backgroundColor: c.card,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+        side: BorderSide(color: c.border),
+      ),
+      title: Row(
+        children: [
+          Icon(Icons.keyboard_outlined, size: 18, color: c.primary),
+          const SizedBox(width: 8),
+          Text(
+            'Keyboard Shortcuts',
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: c.foreground,
+            ),
+          ),
+        ],
+      ),
+      content: SizedBox(
+        width: 360,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (keys, desc) in _shortcuts)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: c.surface,
+                        borderRadius: BorderRadius.circular(4),
+                        border: Border.all(color: c.border),
+                      ),
+                      child: Text(
+                        keys,
+                        style: AppTheme.monoTextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: c.primary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        desc,
+                        style: TextStyle(fontSize: 12, color: c.foreground),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text('Close', style: TextStyle(color: c.primary)),
         ),
       ],
     );

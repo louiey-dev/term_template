@@ -107,4 +107,10 @@ class CmdHistoryNotifier extends Notifier<CmdHistoryState> {
     state = state.copyWith(recents: const []);
     _persist();
   }
+
+  /// Restores a previously cleared recent list (used by Undo).
+  void restoreRecents(List<String> recents) {
+    state = state.copyWith(recents: List.of(recents));
+    _persist();
+  }
 }

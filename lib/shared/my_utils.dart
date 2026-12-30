@@ -10,38 +10,62 @@ final MyUtils m = MyUtils();
 
 /// General helper utilities for logging, snackbars, and byte conversions.
 class MyUtils {
-  /// Shows a success SnackBar with the primary theme color.
-  void showSnackbar(BuildContext context, String msg, {int durationMs = 1000}) {
+  /// Shows a success SnackBar with high-contrast text on the primary color.
+  void showSnackbar(
+    BuildContext context,
+    String msg, {
+    int durationMs = 2500,
+    String? actionLabel,
+    VoidCallback? onAction,
+  }) {
     final c = context.colors;
-    ScaffoldMessenger.of(context).showSnackBar(
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
       SnackBar(
+        behavior: SnackBarBehavior.floating,
         duration: Duration(milliseconds: durationMs),
-        content: Text(msg),
+        content: Text(
+          msg,
+          style: TextStyle(
+            color: c.primaryForeground,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
         backgroundColor: c.primary,
         action: SnackBarAction(
-          label: 'OK',
+          label: actionLabel ?? 'OK',
           textColor: c.primaryForeground,
-          onPressed: () {},
+          onPressed: onAction ?? () {},
         ),
       ),
     );
   }
 
-  /// Shows an error SnackBar with the destructive theme color.
+  /// Shows an error SnackBar with high-contrast text on the destructive color.
   void showErrorSnackbar(
     BuildContext context,
     String msg, {
-    int durationMs = 2000,
+    int durationMs = 4000,
   }) {
     final c = context.colors;
-    ScaffoldMessenger.of(context).showSnackBar(
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
       SnackBar(
+        behavior: SnackBarBehavior.floating,
         duration: Duration(milliseconds: durationMs),
-        content: Text(msg),
+        content: Text(
+          msg,
+          style: TextStyle(
+            color: c.destructiveForeground,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
         backgroundColor: c.destructive,
         action: SnackBarAction(
           label: 'OK',
-          textColor: c.foreground,
+          textColor: c.destructiveForeground,
           onPressed: () {},
         ),
       ),

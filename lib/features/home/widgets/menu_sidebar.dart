@@ -198,10 +198,10 @@ class MenuSidebar extends ConsumerWidget {
                           group.title,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 10,
+                            fontSize: 11,
                             fontWeight: FontWeight.w700,
                             color: isGroupActive ? c.primary : c.muted,
-                            letterSpacing: 1.5,
+                            letterSpacing: 1.3,
                           ),
                         ),
                       ),
@@ -286,29 +286,34 @@ class _CollapsedSideMenuItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return Tooltip(
-      message: '${entry.label}\n${entry.description}',
-      preferBelow: false,
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(6),
-        child: InkWell(
+    return Semantics(
+      button: true,
+      selected: isActive,
+      label: entry.label,
+      child: Tooltip(
+        message: '${entry.label}\n${entry.description}',
+        preferBelow: false,
+        child: Material(
+          color: Colors.transparent,
           borderRadius: BorderRadius.circular(6),
-          onTap: onTap,
-          child: Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: isActive ? c.primary : c.surface,
-              borderRadius: BorderRadius.circular(6),
-              border: isActive
-                  ? Border.all(color: c.primaryForeground, width: 1.5)
-                  : null,
-            ),
-            child: Icon(
-              entry.icon,
-              size: 18,
-              color: isActive ? c.primaryForeground : c.muted,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(6),
+            onTap: onTap,
+            child: Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: isActive ? c.primary : c.surface,
+                borderRadius: BorderRadius.circular(6),
+                border: isActive
+                    ? Border.all(color: c.primaryForeground, width: 1.5)
+                    : null,
+              ),
+              child: Icon(
+                entry.icon,
+                size: 18,
+                color: isActive ? c.primaryForeground : c.muted,
+              ),
             ),
           ),
         ),
@@ -331,68 +336,77 @@ class _SideMenuItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 2),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(8),
-        child: InkWell(
+    return Semantics(
+      button: true,
+      selected: isActive,
+      label: entry.label,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 2),
+        child: Material(
+          color: Colors.transparent,
           borderRadius: BorderRadius.circular(8),
-          onTap: onTap,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-            decoration: BoxDecoration(
-              color: isActive ? c.surface : Colors.transparent,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 32,
-                  height: 32,
-                  decoration: BoxDecoration(
-                    color: isActive ? c.primary : c.surface,
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Icon(
-                    entry.icon,
-                    size: 16,
-                    color: isActive ? c.primaryForeground : c.muted,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        entry.label,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                          color: isActive
-                              ? c.foreground
-                              : c.foreground.withValues(alpha: 0.7),
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        entry.description,
-                        style: TextStyle(fontSize: 9, color: c.muted),
-                      ),
-                    ],
-                  ),
-                ),
-                if (isActive)
+          child: InkWell(
+            borderRadius: BorderRadius.circular(8),
+            onTap: onTap,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              decoration: BoxDecoration(
+                color: isActive ? c.surface : Colors.transparent,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                children: [
                   Container(
-                    width: 6,
-                    height: 6,
+                    width: 32,
+                    height: 32,
                     decoration: BoxDecoration(
-                      color: c.primary,
-                      shape: BoxShape.circle,
+                      color: isActive ? c.primary : c.surface,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Icon(
+                      entry.icon,
+                      size: 16,
+                      color: isActive ? c.primaryForeground : c.muted,
                     ),
                   ),
-              ],
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          entry.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            color: isActive
+                                ? c.foreground
+                                : c.foreground.withValues(alpha: 0.85),
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          entry.description,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 11, color: c.muted),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (isActive)
+                    Container(
+                      width: 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        color: c.primary,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),

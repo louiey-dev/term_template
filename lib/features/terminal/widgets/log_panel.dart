@@ -724,7 +724,7 @@ class _Toolbar extends ConsumerWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final maxW = constraints.maxWidth;
-          const minToolbarW = 900.0;
+          const minToolbarW = 520.0;
           final effectiveW = maxW < minToolbarW ? minToolbarW : maxW;
 
           return SingleChildScrollView(
@@ -752,7 +752,7 @@ class _Toolbar extends ConsumerWidget {
                           : Icons.open_in_full,
                       tooltip: isMainFolded
                           ? 'Restore Main Panel (Alt+M)'
-                          : 'Fold Main Panel / Maximize Terminal (Alt+M)',
+                          : 'Fold Main Panel (Alt+M)',
                       color: isMainFolded ? c.primary : c.muted,
                       onTap: () => mainFoldNotifier.state = !isMainFolded,
                     ),
@@ -835,7 +835,7 @@ class _Toolbar extends ConsumerWidget {
                       ],
                     ),
                     const Spacer(),
-                    const _CredentialsFields(),
+                    const _SshQuickConnectBtn(),
                     const SizedBox(width: 8),
                     // Pause / Resume
                     _MiniBtn(
@@ -1036,28 +1036,70 @@ class _PasteDelayBtn extends ConsumerWidget {
   }
 
   void _showCustomDelayDialog(BuildContext context, WidgetRef ref) {
-    final c = context.colors;
-    final current = ref.read(pasteSettingsNotifierProvider);
-    final charCtrl = TextEditingController(
-      text: current.charDelayMs.toString(),
-    );
-    final lineCtrl = TextEditingController(
-      text: current.lineDelayMs.toString(),
-    );
-
     showDialog<void>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: c.card,
-        title: Text(
-          'Custom Terminal Paste Delay',
-          style: TextStyle(
-            fontSize: 15,
-            color: c.foreground,
-            fontWeight: FontWeight.bold,
-          ),
+      builder: (_) => const _CustomPasteDelayDialog(),
+    );
+  }
+}
+
+class _CustomPasteDelayDialog extends ConsumerStatefulWidget {
+  const _CustomPasteDelayDialog();
+
+  @override
+  ConsumerState<_CustomPasteDelayDialog> createState() =>
+      _CustomPasteDelayDialogState();
+}
+
+class _CustomPasteDelayDialogState
+    extends ConsumerState<_CustomPasteDelayDialog> {
+  late final TextEditingController _charCtrl;
+  late final TextEditingController _lineCtrl;
+
+  @override
+  void initState() {
+    super.initState();
+    final current = ref.read(pasteSettingsNotifierProvider);
+    _charCtrl = TextEditingController(text: current.charDelayMs.toString());
+    _lineCtrl = TextEditingController(text: current.lineDelayMs.toString());
+  }
+
+  @override
+  void dispose() {
+    _charCtrl.dispose();
+    _lineCtrl.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final charMs = int.tryParse(_charCtrl.text.trim()) ?? 0;
+    final lineMs = int.tryParse(_lineCtrl.text.trim()) ?? 0;
+    ref
+        .read(pasteSettingsNotifierProvider.notifier)
+        .setPreset(charMs, lineMs);
+    Navigator.pop(context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return AlertDialog(
+      backgroundColor: c.card,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+        side: BorderSide(color: c.border),
+      ),
+      title: Text(
+        'Custom Terminal Paste Delay',
+        style: TextStyle(
+          fontSize: 15,
+          color: c.foreground,
+          fontWeight: FontWeight.w600,
         ),
-        content: Column(
+      ),
+      content: SizedBox(
+        width: 320,
+        child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -1067,48 +1109,38 @@ class _PasteDelayBtn extends ConsumerWidget {
             ),
             const SizedBox(height: 16),
             TextField(
-              controller: charCtrl,
+              controller: _charCtrl,
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              style: AppTheme.monoTextStyle(fontSize: 13, color: c.foreground),
               decoration: const InputDecoration(
                 labelText: 'Char Delay (ms)',
                 hintText: 'e.g. 10',
-                isDense: true,
-                border: OutlineInputBorder(),
               ),
+              onSubmitted: (_) => _save(),
             ),
             const SizedBox(height: 12),
             TextField(
-              controller: lineCtrl,
+              controller: _lineCtrl,
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              style: AppTheme.monoTextStyle(fontSize: 13, color: c.foreground),
               decoration: const InputDecoration(
                 labelText: 'Line Delay (ms)',
                 hintText: 'e.g. 100',
-                isDense: true,
-                border: OutlineInputBorder(),
               ),
+              onSubmitted: (_) => _save(),
             ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text('Cancel', style: TextStyle(color: c.muted)),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              final charMs = int.tryParse(charCtrl.text) ?? 0;
-              final lineMs = int.tryParse(lineCtrl.text) ?? 0;
-              ref
-                  .read(pasteSettingsNotifierProvider.notifier)
-                  .setPreset(charMs, lineMs);
-              Navigator.pop(ctx);
-            },
-            child: const Text('Save'),
-          ),
-        ],
       ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text('Cancel', style: TextStyle(color: c.muted)),
+        ),
+        ElevatedButton(onPressed: _save, child: const Text('Save')),
+      ],
     );
   }
 }
@@ -1148,31 +1180,93 @@ class _MiniBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(4),
-        child: Padding(
-          padding: const EdgeInsets.all(4),
-          child: Icon(icon, size: 16, color: color),
+    return Semantics(
+      button: true,
+      label: tooltip,
+      child: Tooltip(
+        message: tooltip,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(4),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
+            child: Padding(
+              padding: const EdgeInsets.all(4),
+              child: Icon(icon, size: 16, color: color),
+            ),
+          ),
         ),
       ),
     );
   }
 }
 
-class _CredentialsFields extends ConsumerStatefulWidget {
-  const _CredentialsFields();
+class _SshQuickConnectBtn extends ConsumerWidget {
+  const _SshQuickConnectBtn();
 
   @override
-  ConsumerState<_CredentialsFields> createState() => _CredentialsFieldsState();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
+    final creds = ref.watch(terminalCredentialsNotifierProvider);
+    final hasTarget = creds.ip.trim().isNotEmpty && creds.id.trim().isNotEmpty;
+    final label = hasTarget ? 'SSH: ${creds.id.trim()}@${creds.ip.trim()}' : 'SSH';
+
+    return Tooltip(
+      message: hasTarget
+          ? 'SSH Quick Connect (${creds.id.trim()}@${creds.ip.trim()})'
+          : 'Configure & launch SSH command',
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 200),
+        child: SizedBox(
+          height: 24,
+          child: OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              backgroundColor: c.surface,
+              foregroundColor: hasTarget ? c.primary : c.muted,
+              side: BorderSide(
+                color: hasTarget ? c.primary.withValues(alpha: 0.5) : c.border,
+              ),
+              textStyle: AppTheme.monoTextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+            icon: const Icon(Icons.lan_outlined, size: 12),
+            label: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            onPressed: () {
+              showDialog<void>(
+                context: context,
+                builder: (_) => const _SshConnectDialog(),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
 }
 
-class _CredentialsFieldsState extends ConsumerState<_CredentialsFields> {
+class _SshConnectDialog extends ConsumerStatefulWidget {
+  const _SshConnectDialog();
+
+  @override
+  ConsumerState<_SshConnectDialog> createState() => _SshConnectDialogState();
+}
+
+class _SshConnectDialogState extends ConsumerState<_SshConnectDialog> {
   late final TextEditingController _ipController;
   late final TextEditingController _idController;
   late final TextEditingController _passwordController;
+  bool _obscurePassword = true;
+  String? _error;
 
   @override
   void initState() {
@@ -1191,124 +1285,161 @@ class _CredentialsFieldsState extends ConsumerState<_CredentialsFields> {
     super.dispose();
   }
 
+  void _connect() {
+    final ip = _ipController.text.trim();
+    final id = _idController.text.trim();
+    if (ip.isEmpty || id.isEmpty) {
+      setState(() {
+        _error = 'Both IP address and User ID are required to run SSH.';
+      });
+      return;
+    }
+    Navigator.of(context).pop();
+    sendBoardCommand(ref, context, 'ssh $id@$ip');
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    ref.listen<TerminalCredentials>(terminalCredentialsNotifierProvider, (
-      prev,
-      next,
-    ) {
-      if (next.ip != _ipController.text) {
-        _ipController.text = next.ip;
-      }
-      if (next.id != _idController.text) {
-        _idController.text = next.id;
-      }
-      if (next.password != _passwordController.text) {
-        _passwordController.text = next.password;
-      }
-    });
-
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        SizedBox(
-          height: 24,
-          child: ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              backgroundColor: c.surface,
-              foregroundColor: c.primary,
-              elevation: 0,
-              textStyle: const TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.bold,
-              ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(4),
-              ),
+    return AlertDialog(
+      backgroundColor: c.card,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+        side: BorderSide(color: c.border),
+      ),
+      title: Row(
+        children: [
+          Icon(Icons.lan_outlined, size: 18, color: c.primary),
+          const SizedBox(width: 8),
+          Text(
+            'SSH Quick Connect',
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: c.foreground,
             ),
-            onPressed: () {
-              final ip = _ipController.text.trim();
-              final id = _idController.text.trim();
-              if (ip.isEmpty || id.isEmpty) return;
-              sendBoardCommand(ref, context, 'ssh $id@$ip');
-            },
-            child: const Text('SSH'),
           ),
-        ),
-        const SizedBox(width: 6),
-        _buildField(
-          controller: _ipController,
-          hintText: 'IP Address',
-          width: 120,
-          onChanged: (val) => ref
-              .read(terminalCredentialsNotifierProvider.notifier)
-              .updateIp(val),
-        ),
-        const SizedBox(width: 6),
-        _buildField(
-          controller: _idController,
-          hintText: 'ID',
-          width: 80,
-          onChanged: (val) => ref
-              .read(terminalCredentialsNotifierProvider.notifier)
-              .updateId(val),
-        ),
-        const SizedBox(width: 6),
-        _buildField(
-          controller: _passwordController,
-          hintText: 'Password',
-          width: 100,
-          obscureText: true,
-          onChanged: (val) => ref
-              .read(terminalCredentialsNotifierProvider.notifier)
-              .updatePassword(val),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildField({
-    required TextEditingController controller,
-    required String hintText,
-    required double width,
-    required ValueChanged<String> onChanged,
-    bool obscureText = false,
-  }) {
-    final c = context.colors;
-    return SizedBox(
-      width: width,
-      height: 24,
-      child: TextField(
-        controller: controller,
-        obscureText: obscureText,
-        onChanged: onChanged,
-        style: TextStyle(
-          fontFamily: 'Consolas',
-          fontSize: 11,
-          color: c.foreground,
-        ),
-        decoration: InputDecoration(
-          isDense: true,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 8,
-            vertical: 4,
-          ),
-          hintText: hintText,
-          hintStyle: TextStyle(fontSize: 11, color: c.muted),
-          filled: true,
-          fillColor: c.surface,
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(4),
-            borderSide: BorderSide(color: c.border),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(4),
-            borderSide: BorderSide(color: c.primary),
+        ],
+      ),
+      content: SizedBox(
+        width: 340,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextField(
+                controller: _ipController,
+                autofocus: true,
+                style: AppTheme.monoTextStyle(
+                  fontSize: 13,
+                  color: c.foreground,
+                ),
+                decoration: const InputDecoration(
+                  labelText: 'IP Address / Host',
+                  hintText: 'e.g. 192.168.0.10',
+                ),
+                onChanged: (val) {
+                  if (_error != null) setState(() => _error = null);
+                  ref
+                      .read(terminalCredentialsNotifierProvider.notifier)
+                      .updateIp(val);
+                },
+                onSubmitted: (_) => _connect(),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _idController,
+                style: AppTheme.monoTextStyle(
+                  fontSize: 13,
+                  color: c.foreground,
+                ),
+                decoration: const InputDecoration(
+                  labelText: 'User ID',
+                  hintText: 'e.g. root',
+                ),
+                onChanged: (val) {
+                  if (_error != null) setState(() => _error = null);
+                  ref
+                      .read(terminalCredentialsNotifierProvider.notifier)
+                      .updateId(val);
+                },
+                onSubmitted: (_) => _connect(),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _passwordController,
+                obscureText: _obscurePassword,
+                style: AppTheme.monoTextStyle(
+                  fontSize: 13,
+                  color: c.foreground,
+                ),
+                decoration: InputDecoration(
+                  labelText: 'Password (optional reference)',
+                  hintText: 'Saved locally for quick copy',
+                  suffixIcon: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        tooltip: _obscurePassword
+                            ? 'Show password'
+                            : 'Hide password',
+                        icon: Icon(
+                          _obscurePassword
+                              ? Icons.visibility_outlined
+                              : Icons.visibility_off_outlined,
+                          size: 16,
+                          color: c.muted,
+                        ),
+                        onPressed: () => setState(
+                          () => _obscurePassword = !_obscurePassword,
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Copy password',
+                        icon: Icon(Icons.copy, size: 15, color: c.muted),
+                        onPressed: () async {
+                          final pw = _passwordController.text;
+                          if (pw.isEmpty) return;
+                          await Clipboard.setData(ClipboardData(text: pw));
+                          if (context.mounted) {
+                            m.showSnackbar(
+                              context,
+                              'Password copied to clipboard',
+                            );
+                          }
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+                onChanged: (val) => ref
+                    .read(terminalCredentialsNotifierProvider.notifier)
+                    .updatePassword(val),
+                onSubmitted: (_) => _connect(),
+              ),
+              if (_error != null) ...[
+                const SizedBox(height: 10),
+                Text(
+                  _error!,
+                  style: TextStyle(fontSize: 12, color: c.destructive),
+                ),
+              ],
+            ],
           ),
         ),
       ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text('Cancel', style: TextStyle(color: c.muted)),
+        ),
+        ElevatedButton.icon(
+          icon: const Icon(Icons.terminal, size: 14),
+          label: const Text('Run SSH'),
+          onPressed: _connect,
+        ),
+      ],
     );
   }
 }
