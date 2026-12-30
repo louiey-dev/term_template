@@ -86,3 +86,6 @@ This template support UART/TERMINAL features via riverpod with custom widgets
     - ssh menu
     - theme menu
     - 2 more theme added
+    - v0.2.2
+  - add warm light theme
+    - v0.2.3

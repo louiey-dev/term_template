@@ -7,6 +7,7 @@ import 'app_theme.dart';
 /// Supported application theme modes.
 enum AppThemeMode {
   light('Light', Icons.light_mode_outlined),
+  warmLight('Warm Light', Icons.wb_twilight_outlined),
   dark('Dark', Icons.dark_mode_outlined),
   darkBlue('Dark Blue', Icons.nights_stay_outlined),
   medium('Medium', Icons.brightness_medium_outlined),
@@ -24,6 +25,7 @@ enum AppThemeMode {
   /// Returns the [ThemeData] corresponding to this mode.
   ThemeData get themeData => switch (this) {
     AppThemeMode.light => AppTheme.lightTheme,
+    AppThemeMode.warmLight => AppTheme.warmLightTheme,
     AppThemeMode.dark => AppTheme.darkTheme,
     AppThemeMode.darkBlue => AppTheme.darkBlueTheme,
     AppThemeMode.medium => AppTheme.mediumTheme,
@@ -71,6 +73,7 @@ class ThemeModeNotifier extends Notifier<AppThemeMode> {
 
   AppThemeMode _parse(String? raw) => switch (raw) {
     'light' => AppThemeMode.light,
+    'warmLight' => AppThemeMode.warmLight,
     'dark' => AppThemeMode.dark,
     'darkBlue' => AppThemeMode.darkBlue,
     'medium' => AppThemeMode.medium,

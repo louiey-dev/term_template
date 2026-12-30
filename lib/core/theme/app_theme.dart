@@ -179,6 +179,23 @@ class AppColors extends ThemeExtension<AppColors> {
     chartBlue: Color(0xFF2A5AB0),
   );
 
+  static const warmLight = AppColors(
+    background: Color(0xFFEBE5D9),
+    card: Color(0xFFE3DCCD),
+    sidebar: Color(0xFFDDD5C4),
+    surface: Color(0xFFD5CCB9),
+    border: Color(0xFFC2B7A3),
+    primary: Color(0xFF2F6F5E),
+    primaryForeground: Color(0xFFFAF7F0),
+    foreground: Color(0xFF2E2A24),
+    muted: Color(0xFF61584C),
+    warning: Color(0xFF9C5E14),
+    destructive: Color(0xFFB53B38),
+    destructiveForeground: Color(0xFFFAF7F0),
+    success: Color(0xFF2F7354),
+    chartBlue: Color(0xFF3A6A94),
+  );
+
   @override
   AppColors copyWith({
     Color? background,
@@ -291,6 +308,8 @@ class AppTheme {
   }
 
   static ThemeData get lightTheme => _build(AppColors.light, Brightness.light);
+  static ThemeData get warmLightTheme =>
+      _build(AppColors.warmLight, Brightness.light);
   static ThemeData get darkTheme => _build(AppColors.dark, Brightness.dark);
   static ThemeData get darkBlueTheme =>
       _build(AppColors.darkBlue, Brightness.dark);
