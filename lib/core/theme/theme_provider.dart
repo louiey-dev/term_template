@@ -12,7 +12,9 @@ enum AppThemeMode {
   medium('Medium', Icons.brightness_medium_outlined),
   green('Green', Icons.eco_outlined),
   pink('Pink', Icons.favorite_outline),
-  yellowGrey('Yellow Grey', Icons.wb_sunny_outlined);
+  yellowGrey('Yellow Grey', Icons.wb_sunny_outlined),
+  cyberpunk('Cyberpunk', Icons.electric_bolt_outlined),
+  retroAmber('Retro Amber', Icons.tungsten_outlined);
 
   const AppThemeMode(this.label, this.icon);
 
@@ -28,6 +30,8 @@ enum AppThemeMode {
     AppThemeMode.green => AppTheme.greenTheme,
     AppThemeMode.pink => AppTheme.pinkTheme,
     AppThemeMode.yellowGrey => AppTheme.yellowGreyTheme,
+    AppThemeMode.cyberpunk => AppTheme.cyberpunkTheme,
+    AppThemeMode.retroAmber => AppTheme.retroAmberTheme,
   };
 
   /// Returns the next [AppThemeMode] in the cycle:
@@ -73,6 +77,8 @@ class ThemeModeNotifier extends Notifier<AppThemeMode> {
     'green' => AppThemeMode.green,
     'pink' => AppThemeMode.pink,
     'yellowGrey' => AppThemeMode.yellowGrey,
+    'cyberpunk' => AppThemeMode.cyberpunk,
+    'retroAmber' => AppThemeMode.retroAmber,
     _ => AppThemeMode.darkBlue,
   };
 }

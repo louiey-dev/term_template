@@ -131,6 +131,38 @@ class AppColors extends ThemeExtension<AppColors> {
     chartBlue: Color(0xFF60A5FA),
   );
 
+  static const cyberpunk = AppColors(
+    background: Color(0xFF0B0718),
+    card: Color(0xFF140E29),
+    sidebar: Color(0xFF080512),
+    surface: Color(0xFF1D153B),
+    border: Color(0xFF3B2870),
+    primary: Color(0xFF00F0FF),
+    primaryForeground: Color(0xFF080512),
+    foreground: Color(0xFFF3E8FF),
+    muted: Color(0xFFB49CE0),
+    warning: Color(0xFFFFE600),
+    destructive: Color(0xFFFF2A85),
+    success: Color(0xFF39FF14),
+    chartBlue: Color(0xFFFF2A85),
+  );
+
+  static const retroAmber = AppColors(
+    background: Color(0xFF14100A),
+    card: Color(0xFF1C160E),
+    sidebar: Color(0xFF0F0C07),
+    surface: Color(0xFF261E13),
+    border: Color(0xFF4A3920),
+    primary: Color(0xFFFFB000),
+    primaryForeground: Color(0xFF14100A),
+    foreground: Color(0xFFFFE4B5),
+    muted: Color(0xFFC8A878),
+    warning: Color(0xFFFFD166),
+    destructive: Color(0xFFE85D3F),
+    success: Color(0xFFA3D977),
+    chartBlue: Color(0xFFFF8C42),
+  );
+
   static const light = AppColors(
     background: Color(0xFFF0F0F8),
     card: Color(0xFFE8E8F4),
@@ -267,6 +299,10 @@ class AppTheme {
   static ThemeData get pinkTheme => _build(AppColors.pink, Brightness.dark);
   static ThemeData get yellowGreyTheme =>
       _build(AppColors.yellowGrey, Brightness.dark);
+  static ThemeData get cyberpunkTheme =>
+      _build(AppColors.cyberpunk, Brightness.dark);
+  static ThemeData get retroAmberTheme =>
+      _build(AppColors.retroAmber, Brightness.dark);
 
   static ThemeData _build(AppColors c, Brightness brightness) {
     final borderSide = BorderSide(color: c.border);
